@@ -1,43 +1,198 @@
-# Simple Telegram Bot using Aiogram 2.x with PostgreSQL
+![Python](https://img.shields.io/badge/python-3.12-blue) ![Docker](https://img.shields.io/badge/docker-ready-green) ![Aiogram](https://img.shields.io/badge/aiogram-3.x-blue)
 
-This is a Telegram bot built using the Aiogram 2.x framework to interact with the Telegram API and integrate with a PostgreSQL database for storing user information
+---
 
-### Add data to .env file:
-```
-BOT_TOKEN=
+## Project Overview
 
-debug=
+Is a Telegram bot built with **Python** and **Aiogram 3**.  
+It uses **PostgreSQL**, **Redis**, and supports database migrations, user messaging, and admin features.  
 
-POSTGRES_DB=
+Admin functionality includes post creation, user messaging, and managing interactive flows.
 
-POSTGRES_USER=
-POSTGRES_HOST=
-POSTGRES_PASSWORD=
+---
 
-POSTGRES_PORT=
+## Technology Stack
 
-user_id_=
+- Python 3.12  
+- Aiogram 3.x  
+- PostgreSQL (asyncpg + SQLAlchemy)  
+- Redis  
+- Docker + Docker Compose  
+- Alembic for migrations
 
-PG_DATA=
+---
+
+## Features
+
+- Multi-step interactive messages  
+- Photo and video sending  
+- Navigation buttons and inline buttons  
+- Admin panel: post creation and user broadcasting  
+- Automatic cleanup of old data (configured with `CLEANUP_DAYS` and `CLEANUP_INTERVAL`)  
+
+---
+
+## Project Structure
+
+```text
+bot/
+├─ handlers/          # command and callback handlers
+├─ middlewares/       # middlewares, e.g., DB
+├─ repositories/      # database repositories
+├─ migrations/        # alembic migrations
+├─ media/             # images and videos
+├─ main.py            # entrypoint
+├─ config.py          # configuration
 
 
-REDIS_HOST= 
-```
-## Installing Dependencies
+````markdown
+# Telegram Bot Installation Guide
 
+---
 
-To run this bot, you will need the following dependencies:
+## Local Setup
 
-
-```
-poetry add python = "^3.10"
-poetry add sqlalchemy = "^2.0.4"
-poetry add asyncpg = "^0.27.0"
-poetry add greenlet = "^2.0.2"
-poetry add redis = "^4.5.1"
-poetry add aioredis = "^2.0.1"
-poetry add python-dotenv = "^1.0.0"
-```
+### Clone the repository:
 
 ```bash
-poetry add aiogram==2.25.2 psycopg2-binary
+git clone https://github.com/yourusername/zeratcool_project.git
+cd zeratcool_project
+````
+
+### Create a virtual environment:
+
+```bash
+python -m venv venv
+source venv/bin/activate  # Linux / Mac
+venv\Scripts\activate     # Windows
+```
+
+### Install dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+### Create a `.env` file:
+
+```env
+BOT_TOKEN=<your_token>
+user_id=<your_telegram_id>
+POSTGRES_DSN=postgresql+asyncpg://trade_user:12345678@localhost:5432/zerat_bot
+REDIS_DSN=redis://127.0.0.1:6379/0
+CLEANUP_DAYS=30
+CLEANUP_INTERVAL=86400
+```
+
+### Run database migrations:
+
+```bash
+alembic upgrade head
+```
+
+### Start the bot:
+
+```bash
+python -m bot.main
+```
+
+---
+
+## Docker Setup
+
+1. Create `.env.docker` (similar to `.env`, but for containers).
+2. Build and run with **docker-compose**:
+
+```bash
+docker-compose up --build
+```
+
+> The bot waits for the `migrator` container to finish before starting, ensuring safe initialization from scratch.
+
+---
+
+## Database Migrations
+
+Managed using **Alembic**:
+
+### Create a new migration:
+
+```bash
+alembic revision --autogenerate -m "Add new table"
+```
+
+### Apply migrations:
+
+```bash
+alembic upgrade head
+```
+
+### Rollback migration:
+
+```bash
+alembic downgrade -1
+```
+
+> In Docker, migrations are executed via a separate `migrator` container that runs before the bot container.
+
+---
+
+## Admin Features
+
+* Create posts through commands
+* Broadcast messages to all users
+* View user statistics
+* Manage interactive message steps
+
+> Admin commands are restricted via `user_id` in `.env`
+
+---
+
+## Configuration
+
+All settings are stored in `.env` or `.env.docker`:
+
+| Variable           | Description                  |
+| ------------------ | ---------------------------- |
+| `BOT_TOKEN`        | Bot token                    |
+| `user_id`          | Admin Telegram ID            |
+| `POSTGRES_DSN`     | PostgreSQL connection string |
+| `REDIS_DSN`        | Redis connection string      |
+| `CLEANUP_DAYS`     | How many days to keep data   |
+| `CLEANUP_INTERVAL` | Cleanup interval in seconds  |
+
+---
+
+## Useful Commands
+
+* Run tests (pytest):
+
+```bash
+pytest
+```
+
+* Build Docker image:
+
+```bash
+docker-compose build
+```
+
+* Start containers:
+
+```bash
+docker-compose up
+```
+
+* Stop containers:
+
+```bash
+docker-compose down
+```
+
+---
+
+## License
+
+MIT License
+
+
