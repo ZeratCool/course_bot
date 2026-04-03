@@ -45,7 +45,7 @@ bot/
 ├─ config.py          # configuration
 
 
-````markdown
+```
 # Telegram Bot Installation Guide
 
 ---
